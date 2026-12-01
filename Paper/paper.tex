@@ -15,6 +15,8 @@
 %%%%%%%%% ADDITIONAL PACKAGES (before hyperref)
 \usepackage{multirow}
 \usepackage{bm}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
 % Layout tweaks offered by the official author kit (preamble.tex) for papers close to the page limit
 \usepackage{microtype}
 \setlength{\abovecaptionskip}{.5em}
@@ -51,7 +53,7 @@ Regensburg, Germany
 
 % =============================================================================
 \begin{abstract}
-Whole-slide images (WSIs) capture tumor morphology and its microenvironment, whereas genomic profiles describe the molecular drivers of cancer. Combining both promises better survival prediction but requires fusing thousands of unlabeled patch embeddings with scalar measurements under right-censored supervision. We formalize multimodal survival prediction as discrete-time survival analysis over multiple-instance bags, review the fusion strategies of MCAT, MOTCat, and SurvPath, and re-evaluate them with unimodal baselines under an identical, site-grouped 5-fold cross-validation on three TCGA cohorts (1,170 patients). On average, no fusion model outperforms a genomics-only network (C-index 0.777--0.779 \vs 0.780), and the differences between the models are smaller than the variation across folds. We trace these findings to heavy censoring, few events per fold, site-confounded outcomes, and the dominance of the glioblastoma subtype.
+Whole-slide images (WSIs) capture tumor morphology and its microenvironment, whereas genomic profiles describe the molecular drivers of cancer. Combining both promises better survival prediction but requires fusing thousands of unlabeled patch embeddings with scalar measurements under right-censored supervision. We formalize multimodal survival prediction as discrete-time survival analysis over multiple-instance bags, review the fusion strategies of MCAT, MOTCat, and SurvPath, and re-evaluate them together with HEALNet and unimodal baselines under an identical, site-grouped 5-fold cross-validation on three TCGA cohorts (1,170 patients). On average, the fusion models improve only marginally, if at all, on a genomics-only network (C-index 0.762--0.780 \vs 0.773), and the differences between the models are smaller than the variation across folds. We trace these findings to heavy censoring, few events per fold, site-confounded outcomes, and the dominance of the glioblastoma subtype.
 % TODO (eigenes Modell): 1--2 Saetze zum vorgeschlagenen Modell und seinen Ergebnissen ergaenzen.
 \end{abstract}
 
@@ -74,7 +76,7 @@ The fusion of both modalities is, however, difficult~\cite{chen2021mcat,jaume202
 
 Late fusion of unimodal embeddings, for instance by a Kronecker product, cannot capture fine-grained cross-modal interactions, and early fusion by concatenation destroys the structure of the WSI bag~\cite{hemker2024healnet,raza2025ps3}. Recent models therefore let the tokens of both modalities interact through attention. MCAT~\cite{chen2021mcat} aggregates the patch embeddings with genomic queries, MOTCat~\cite{xu2023motcat} replaces this co-attention by optimal transport, and SurvPath~\cite{jaume2024survpath} fuses pathway and patch tokens in a sparse Transformer, while HEALNet~\cite{hemker2024healnet} tolerates missing modalities and PS3~\cite{raza2025ps3} adds pathology reports as a third modality.
 
-This project addresses how gigapixel images are best fused with genomic profiles, which modality drives the prediction, and whether a model remains reliable when one modality is missing at inference time. We first formalize the pipeline from a WSI and a genomic profile to the concordance index (\cref{sec:formulation}) and contrast MCAT, MOTCat, and SurvPath (\cref{sec:fusion}). We then re-evaluate them together with unimodal baselines under an identical, site-grouped protocol on three TCGA cohorts and critically analyze the data (\cref{sec:data}).
+This project addresses how gigapixel images are best fused with genomic profiles, which modality drives the prediction, and whether a model remains reliable when one modality is missing at inference time. We first formalize the pipeline from a WSI and a genomic profile to the concordance index (\cref{sec:formulation}) and contrast MCAT, MOTCat, and SurvPath (\cref{sec:fusion}). We then re-evaluate them together with HEALNet and unimodal baselines under an identical, site-grouped protocol on three TCGA cohorts and critically analyze the data (\cref{sec:data}).
 % TODO (eigenes Modell): Beitrag des eigenen Modells ergaenzen, z.B. "Finally, we propose ... (Sec. 5)."
 
 % =============================================================================
@@ -147,17 +149,44 @@ Each row of the co-attention matrix $A=\softmax(\cdot)\in\R^{N_g\times M}$ is a 
 \subsection{MOTCat: optimal-transport co-attention}
 \label{sec:motcat}
 
-MOTCat~\cite{xu2023motcat} keeps the MCAT architecture but replaces the softmax in \cref{eq:gca} by an optimal transport (OT) plan (\cref{fig:motcat}). OT regards the patch embeddings and the genomic tokens as two discrete distributions with uniform weights $\bm{\mu}=\tfrac{1}{M}\mathbf{1}_M$ and $\bm{\nu}=\tfrac{1}{N_g}\mathbf{1}_{N_g}$ and searches for the cheapest way to move the mass of one onto the other. Moving mass from patch $m$ to token $n$ costs $\Delta_{mn}=\|\mathbf{h}_m-\mathbf{g}^{(n)}\|_2^2$, and a transport plan $P\in\R_{+}^{M\times N_g}$ specifies the mass moved between every pair. The Kantorovich formulation minimizes the total cost over all plans that preserve both distributions,
-\begin{align}
-  P^\star_{\mathrm{OT}} &= \argmin_{P\in\Pi(\bm{\mu},\bm{\nu})}\;\langle P,\Delta\rangle_F=\textstyle\sum_{m,n}P_{mn}\Delta_{mn}, \label{eq:ot}\\
-  \Pi(\bm{\mu},\bm{\nu}) &= \big\{P\in\R_{+}^{M\times N_g}\;\big|\;P\mathbf{1}_{N_g}=\bm{\mu},\;P^\top\mathbf{1}_M=\bm{\nu}\big\}, \notag
-\end{align}
-so that each patch distributes exactly its own mass over the gene families and every family receives the same total mass. Unlike the per-query softmax of MCAT, these marginal constraints couple all patches and gene families, and the plan reflects the global structure of both distributions, which MOTCat calls global structure consistency. MOTCat solves an entropically regularized and unbalanced variant, in which KL penalties with weight $\tau$ replace the hard marginal constraints, so that uninformative patches may transport less mass,
-\begin{align}
-  P^\star = \argmin_{P\in\R_{+}^{M\times N_g}}\; & \langle P,\Delta\rangle_F+\varepsilon\,\KL\big(P\,\|\,\bm{\mu}\bm{\nu}^\top\big)\notag\\
-  & +\tau\big[\KL(P\mathbf{1}\,\|\,\bm{\mu})+\KL(P^\top\mathbf{1}\,\|\,\bm{\nu})\big]. \label{eq:uot}
-\end{align}
-The entropic term with weight $\varepsilon$ makes the problem strictly convex, and its solution $P^\star=\diag(\mathbf{u})\,\mathcal{K}\diag(\mathbf{v})$ with the kernel $\mathcal{K}=\exp(-\Delta/\varepsilon)\odot\bm{\mu}\bm{\nu}^\top$ is found by Sinkhorn--Knopp iterations, which alternately update $\mathbf{u}\leftarrow(\bm{\mu}\oslash\mathcal{K}\mathbf{v})^{\eta}$ and $\mathbf{v}\leftarrow(\bm{\nu}\oslash\mathcal{K}^\top\mathbf{u})^{\eta}$ with element-wise division $\oslash$ and $\eta=\tau/(\tau+\varepsilon)$ and recover the exact marginals of \cref{eq:ot} for $\tau\to\infty$. The WSI tokens are then aggregated as $\hat H=P^{\star\top}H$. Since OT on more than $10^4$ patches is expensive, MOTCat solves it on random micro-batches of $m$ patches and averages losses and risks (here $m=4096$, $\varepsilon=0.1$, $\tau=0.5$).
+MOTCat~\cite{xu2023motcat} keeps the MCAT architecture and changes only how the gene families select their patches (\cref{fig:motcat}). In MCAT, every gene family picks its patches independently, so several families may focus on the same few patches. MOTCat instead treats this selection as a transport problem: every patch holds the same small amount of ``mass'', every gene family must receive the same total amount, and moving mass from patch $m$ to gene family $n$ costs their squared distance $\Delta_{mn}=\|\mathbf{h}_m-\mathbf{g}^{(n)}\|_2^2$. The transport plan $P\in\R_{+}^{M\times N_g}$ is the cheapest such assignment,
+\begin{equation}
+  P^\star=\argmin_{P\ge 0,\;P\mathbf{1}=\bm{\mu},\;P^\top\mathbf{1}=\bm{\nu}}\;\sum_{m,n}P_{mn}\Delta_{mn}, \label{eq:ot}
+\end{equation}
+with the uniform weights $\bm{\mu}=\tfrac{1}{M}\mathbf{1}_M$ and $\bm{\nu}=\tfrac{1}{N_g}\mathbf{1}_{N_g}$. The entry $P^\star_{mn}$ states how much patch $m$ contributes to gene family $n$, and the WSI tokens are aggregated as $\hat H=P^{\star\top}H$ in place of \cref{eq:gca}. As all gene families share the same limited budget of patch mass, they are pushed towards different, complementary tissue regions instead of all attending to the same patches. In practice, MOTCat solves a relaxed version of \cref{eq:ot}, in which uninformative patches may pass on less mass, with the fast iterative Sinkhorn algorithm, and processes the patches in random batches of 4,096 to keep the computation affordable.
+
+% Table 1 im Stil von PS3 (Raza et al., ICCV 2025, Tab. 1): seitenbreit, gedrehte Gruppenlabels, senkrechte Trennlinien
+\begin{table*}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \setlength{\aboverulesep}{0pt}
+  \setlength{\belowrulesep}{0pt}
+  \begin{tabularx}{0.78\textwidth}{@{}cl|Y|Y|Y|c@{}}
+    \toprule
+    & \multicolumn{1}{c|}{\textbf{Model}} & \textbf{GBMLGG} & \textbf{KIRC} & \textbf{KIRP} & \textbf{Avg ($\uparrow$)}\\
+    \midrule
+    \multirow{2}{*}{\rotatebox[origin=c]{90}{\textbf{WSI}}}
+      & ABMIL~\cite{ilse2018attention}      & $0.744 \pm 0.076$ & $0.699 \pm 0.094$ & $0.754 \pm 0.099$ & 0.732\\
+      & TransMIL~\cite{shao2021transmil}    & $0.748 \pm 0.062$ & $0.700 \pm 0.050$ & $0.699 \pm 0.090$ & 0.716\\
+    \midrule
+    \multirow{2}{*}{\rotatebox[origin=c]{90}{\textbf{Gene}}}
+      & SNN~\cite{chen2021mcat}             & $0.822 \pm 0.036$ & $0.684 \pm 0.076$ & $\mathbf{0.812} \pm 0.130$ & 0.773\\
+      & MLP                                 & $0.829 \pm 0.041$ & $0.706 \pm 0.061$ & $0.785 \pm 0.151$ & 0.773\\
+    \midrule
+    \multirow{4}{*}{\rotatebox[origin=c]{90}{\textbf{\footnotesize Multimodal}}}
+      & MCAT~\cite{chen2021mcat}            & $0.809 \pm 0.046$ & $0.738 \pm 0.054$ & $0.792 \pm 0.154$ & 0.780\\
+      & MOTCat~\cite{xu2023motcat}          & $0.801 \pm 0.056$ & $0.733 \pm 0.030$ & $0.797 \pm 0.148$ & 0.777\\
+      & SurvPath~\cite{jaume2024survpath}   & $0.817 \pm 0.051$ & $0.696 \pm 0.037$ & $0.773 \pm 0.134$ & 0.762\\
+      & HEALNet~\cite{hemker2024healnet}    & $\mathbf{0.830} \pm 0.030$ & $0.703 \pm 0.047$ & $0.764 \pm 0.165$ & 0.766\\
+    \midrule
+    \multicolumn{2}{@{}c|}{\textbf{Own Model}} & $0.808 \pm 0.063$ & $\mathbf{0.745} \pm 0.071$ & $0.796 \pm 0.151$ & \textbf{0.783}\\
+    \bottomrule
+  \end{tabularx}
+  \caption{Survival prediction results of the unimodal baselines, the multimodal baselines, and our own model (bidirectional MCAT with both omic branches and a gated residual) using the C-index. Performance is reported as mean\,$\pm$\,std over the five site-grouped test folds at the final epoch; the genomics-only baselines use the 4,917 pathway genes. Avg: mean over cohorts. The best-performing results per column are highlighted in bold.}
+  \label{tab:results}
+\end{table*}
 
 \subsection{SurvPath: pathway--histology Transformer}
 \label{sec:survpath}
@@ -172,68 +201,17 @@ where $\hat X=[\hat X_P;\hat X_H]$ stacks the updated pathway and patch tokens a
 \section{Dataset and Baseline Evaluation}
 \label{sec:data}
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/dataset_overview.pdf}
-  \caption{Cohort analysis. (a)~Event rate per tissue source site with at least ten patients (marker area $\propto$ patients, bar: cohort rate), where site B0 alone forms KIRC test fold~0. (b)~Patients, events, and event rates per GBMLGG subtype (GBM: glioblastoma, (A)ASTR: (anaplastic) astrocytoma, ODG: oligodendroglioma, (A)OAST: (anaplastic) oligoastrocytoma).}
-  \label{fig:dataset}
-\end{figure}
-
 \subsection{Cohorts and protocol}
 \label{sec:cohorts}
 
-We use the TCGA cohorts of glioblastoma and lower-grade glioma (GBMLGG), clear-cell renal cell carcinoma (KIRC), and papillary renal cell carcinoma (KIRP) with one diagnostic slide, the overall survival (OS), and the censorship status per patient. MCAT and MOTCat receive the RNA-seq, mutation, and CNV features distributed with MCAT in six gene families, whereas SurvPath and the genomics-only baselines receive pan-cancer normalized RNA-seq from UCSC Xena as in SurvPath~\cite{jaume2024survpath} for the 4,917 genes of 330 non-empty pathways. \Cref{tab:cohorts} and \cref{fig:dataset} summarize the 1,170 patients.
+We use the TCGA cohorts of glioblastoma and lower-grade glioma (GBMLGG), clear-cell renal cell carcinoma (KIRC), and papillary renal cell carcinoma (KIRP) with one diagnostic slide, the overall survival (OS), and the censorship status per patient. All models with genomic input receive pan-cancer normalized RNA-seq from UCSC Xena as in SurvPath~\cite{jaume2024survpath}. MCAT, MOTCat, and our own model use the 2,854 of these genes that fall into the six MCAT gene families, whereas SurvPath, HEALNet, and the genomics-only baselines use the 4,917 genes of 330 non-empty pathways. In total, the cohorts comprise 1,170 patients, namely 568 for GBMLGG, 343 for KIRC, and 259 for KIRP, of whom 67.1\%, 73.2\%, and 84.6\% are censored, respectively.
 
-All models share one 5-fold cross-validation whose folds are grouped by tissue source site to mitigate batch artifacts, as in SurvPath~\cite{jaume2024survpath}, and stratified by event status and time interval, keeping the most balanced of 1,000 random assignments with at least five events per fold. Interval boundaries and z-scoring are fitted on the training folds only. All networks are trained for 20 epochs with AdamW (learning rate $2\times10^{-4}$, weight decay $10^{-5}$, cosine schedule, effective batch size 32), and we report the final-epoch C-index, so the test fold is never used for model selection. The unimodal baselines are ABMIL~\cite{ilse2018attention} and TransMIL~\cite{shao2021transmil} on the WSIs and an SNN~\cite{chen2021mcat} and a two-layer MLP on the pathway genes.
-
-\begin{table}[t]
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{3.2pt}
-  \begin{tabular}{@{}lccc@{}}
-    \toprule
-                                       & GBMLGG & KIRC & KIRP\\
-    \midrule
-    Patients / events                  & 568 / 187 & 343 / 92 & 259 / 40\\
-    Censored                           & 67.1\% & 73.2\% & 84.6\%\\
-    Median follow-up$^\dagger$ [months]& 28 & 49 & 27\\
-    Tissue source sites                & 35 & 17 & 31\\
-    Events per test fold               & 24--51 & 11--35 & 7--9\\
-    Patches per WSI (median)           & 2,338 & 3,902 & 3,543\\
-    Gene-family RNA/mut./CNV           & 1,544/11/18 & 1,556/5/137 & 1,557/5/0\\
-    \bottomrule
-  \end{tabular}
-  \caption{Cohort statistics. $^\dagger$Reverse Kaplan--Meier estimate.}
-  \label{tab:cohorts}
-\end{table}
-
-\begin{table}[t]
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{2.4pt}
-  \begin{tabular}{@{}llcccc@{}}
-    \toprule
-    & Model & GBMLGG & KIRC & KIRP & Avg.\\
-    \midrule
-    \multirow{2}{*}{WSI}   & ABMIL             & 0.750\pmstd{.071} & 0.697\pmstd{.088} & 0.757\pmstd{.105} & 0.735\\
-                           & TransMIL          & 0.755\pmstd{.067} & 0.708\pmstd{.062} & 0.749\pmstd{.096} & 0.737\\
-    \midrule
-    \multirow{2}{*}{Gen.}  & SNN               & 0.818\pmstd{.033} & 0.702\pmstd{.063} & \textbf{0.820}\pmstd{.124} & \textbf{0.780}\\
-                           & MLP               & \textbf{0.830}\pmstd{.043} & 0.705\pmstd{.054} & 0.791\pmstd{.141} & 0.775\\
-    \midrule
-    \multirow{3}{*}{Both}  & MCAT              & 0.787\pmstd{.036} & \textbf{0.734}\pmstd{.046} & 0.818\pmstd{.120} & 0.779\\
-                           & MOTCat            & 0.788\pmstd{.039} & 0.725\pmstd{.034} & 0.818\pmstd{.135} & 0.777\\
-                           & SurvPath          & 0.826\pmstd{.049} & 0.718\pmstd{.048} & 0.789\pmstd{.127} & 0.777\\
-    \bottomrule
-  \end{tabular}
-  \caption{C-index (mean\,$\pm$\,std over the five site-grouped test folds, final epoch); Avg.: mean over cohorts; best per column in bold.}
-  \label{tab:results}
-\end{table}
+All models share one 5-fold cross-validation whose folds are grouped by tissue source site to mitigate batch artifacts, as in SurvPath~\cite{jaume2024survpath}, and stratified by event status and time interval, keeping the most balanced of 1,000 random assignments with at least five events per fold. Interval boundaries and z-scoring are fitted on the training folds only. All networks are trained for 20 epochs with AdamW (learning rate $1\times10^{-4}$, weight decay $10^{-5}$, effective batch size 32) on a single NVIDIA RTX 4500 Ada Generation GPU (24\,GB), and we report the final-epoch C-index, so the test fold is never used for model selection. The unimodal baselines are ABMIL~\cite{ilse2018attention} and TransMIL~\cite{shao2021transmil} on the WSIs and an SNN~\cite{chen2021mcat} and a two-layer MLP on the pathway genes. As a further fusion baseline, HEALNet~\cite{hemker2024healnet} lets a shared latent array iteratively cross-attend to the patch and gene features.
 
 \subsection{Baseline results}
 \label{sec:results}
 
-The WSI-only models in \cref{tab:results} reach an average C-index of 0.735--0.737 and remain clearly below the genomics-only models (0.775--0.780). The fusion models MCAT, MOTCat, and SurvPath (0.777--0.779) do not exceed the SNN on average, and only on KIRC do all three beat the best unimodal model, by up to 0.026 for MCAT. The prediction is thus driven predominantly by the genomic modality, in line with the modality dominance discussed in HEALNet~\cite{hemker2024healnet} and PS3~\cite{raza2025ps3}. Moreover, the gaps between the fusion models of at most 0.04 are smaller than the fold-wise standard deviations of up to 0.14, which depend more on the fold than on the model, as all seven networks score 0.55--0.64 on KIRP fold~2 but 0.80--0.96 on fold~0.
+The WSI-only models in \cref{tab:results} reach an average C-index of 0.716--0.732 and remain clearly below the genomics-only models (0.773 each). The fusion baselines reach 0.762--0.780 on average, so that MCAT and MOTCat exceed the genomics-only models by at most 0.007, whereas SurvPath and HEALNet fall below them. Only on KIRC do MCAT and MOTCat clearly beat the best unimodal model, by up to 0.032 for MCAT, while on GBMLGG HEALNet and the MLP are on par (0.830 \vs 0.829) and on KIRP the SNN performs best. The prediction is thus driven predominantly by the genomic modality, in line with the modality dominance discussed in HEALNet~\cite{hemker2024healnet} and PS3~\cite{raza2025ps3}. Our own model reaches the highest average C-index (0.783) and the best result on KIRC (0.745), but its margin of 0.003 over MCAT is far below the fold-to-fold variation. Moreover, the gaps between the fusion baselines of at most 0.04 per cohort are smaller than the fold-wise standard deviations of up to 0.17, which depend more on the fold than on the model, as all nine networks score only 0.49--0.61 on KIRP fold~2, whereas all except TransMIL reach 0.86--0.98 on fold~0.
 
 \subsection{Critical assessment of the dataset}
 \label{sec:critique}
@@ -242,11 +220,11 @@ Several properties of the data explain these observations. KIRP has 84.6\% censo
 
 Overall survival counts deaths from any cause, and a median follow-up of 27--49 months is short for slowly progressing lower-grade glioma or papillary renal cell carcinoma, which is why SurvPath and PS3 predict disease-specific survival~\cite{jaume2024survpath,raza2025ps3}, available here only for KIRP.
 
-Outcomes are also confounded with the tissue source site, as the event rate of sites with at least ten patients ranges from 3\% to 52\% in KIRC and from 0\% to 100\% in GBMLGG (\cref{fig:dataset}a). Site-grouped folds prevent WSI models from exploiting site-specific staining as a proxy for risk but are heterogeneous, as KIRC fold~0 contains only site B0 with 35 of 92 events and is the hardest fold for all WSI-based models.
+Outcomes are also confounded with the tissue source site, as the event rate of sites with at least ten patients ranges from 3\% to 52\% in KIRC and from 0\% to 100\% in GBMLGG. Site-grouped folds prevent WSI models from exploiting site-specific staining as a proxy for risk but are heterogeneous, as KIRC fold~0 contains only site B0 with 35 of 92 events and is the hardest fold for ABMIL, TransMIL, MCAT, MOTCat, and our own model.
 
-In GBMLGG, the 90 glioblastoma patients form 16\% of the cohort but account for 40\% of the events, with an event rate of 83\% compared with 14--36\% for the lower-grade subtypes (\cref{fig:dataset}b). Much of the achievable concordance thus likely reflects the coarse separation of glioblastoma from lower-grade glioma, not differences within subtypes.
+In GBMLGG, the 90 glioblastoma patients form 16\% of the cohort but account for 40\% of the events, with an event rate of 83\% compared with 14--36\% for the lower-grade subtypes. Much of the achievable concordance thus likely reflects the coarse separation of glioblastoma from lower-grade glioma, not differences within subtypes.
 
-Finally, KIRP lacks CNV features, only 5--11 mutation features fall into the six gene families, and the different genomic inputs of MCAT/MOTCat and SurvPath confound the comparison of architectures with that of input representations. Bag sizes vary between 10 and 11,102 patches, one slide per patient is used, and our CONCH features differ from those of the original works~\cite{chen2021mcat,xu2023motcat,jaume2024survpath}, so absolute values are not comparable with published results.
+Finally, MCAT and MOTCat see only the 2,854 genes of the six gene families, whereas SurvPath, HEALNet, and the genomics-only baselines see the 4,917 pathway genes, which partly confounds the comparison of architectures with that of input representations. On the 2,854 MCAT genes, however, the SNN and MLP reach an average C-index of 0.773 and 0.779, so the gene selection alone hardly changes the picture. Bag sizes vary between 10 and 11,102 patches, one slide per patient is used, and our CONCH features differ from those of the original works~\cite{chen2021mcat,xu2023motcat,jaume2024survpath}, so absolute values are not comparable with published results.
 
 % =============================================================================
 % 5. Proposed method  (folgt -- eigener Modellvorschlag)

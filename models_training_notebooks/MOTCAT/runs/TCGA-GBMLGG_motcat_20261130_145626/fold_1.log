@@ -1,0 +1,22 @@
+==================== FOLD 1 ====================
+[Fold 1] Epoch 01/20 | Train Loss: 1.5170 | Val Loss: 0.9491 | Val C-Index: 0.8289
+[Fold 1] Epoch 02/20 | Train Loss: 1.1312 | Val Loss: 0.6787 | Val C-Index: 0.8180
+[Fold 1] Epoch 03/20 | Train Loss: 0.8894 | Val Loss: 0.6192 | Val C-Index: 0.7994
+[Fold 1] Epoch 04/20 | Train Loss: 0.7690 | Val Loss: 0.5963 | Val C-Index: 0.7889
+[Fold 1] Epoch 05/20 | Train Loss: 0.7262 | Val Loss: 0.5788 | Val C-Index: 0.8016
+[Fold 1] Epoch 06/20 | Train Loss: 0.7014 | Val Loss: 0.5799 | Val C-Index: 0.8066
+[Fold 1] Epoch 07/20 | Train Loss: 0.6835 | Val Loss: 0.5618 | Val C-Index: 0.8130
+[Fold 1] Epoch 08/20 | Train Loss: 0.6707 | Val Loss: 0.5659 | Val C-Index: 0.8148
+[Fold 1] Epoch 09/20 | Train Loss: 0.6550 | Val Loss: 0.5583 | Val C-Index: 0.8071
+[Fold 1] Epoch 10/20 | Train Loss: 0.6388 | Val Loss: 0.5577 | Val C-Index: 0.8025
+[Fold 1] Epoch 11/20 | Train Loss: 0.6229 | Val Loss: 0.5513 | Val C-Index: 0.7989
+[Fold 1] Epoch 12/20 | Train Loss: 0.6059 | Val Loss: 0.5535 | Val C-Index: 0.8035
+[Fold 1] Epoch 13/20 | Train Loss: 0.5892 | Val Loss: 0.5648 | Val C-Index: 0.7989
+[Fold 1] Epoch 14/20 | Train Loss: 0.5798 | Val Loss: 0.5742 | Val C-Index: 0.8007
+[Fold 1] Epoch 15/20 | Train Loss: 0.5530 | Val Loss: 0.6163 | Val C-Index: 0.7925
+[Fold 1] Epoch 16/20 | Train Loss: 0.5232 | Val Loss: 0.6366 | Val C-Index: 0.7884
+[Fold 1] Epoch 17/20 | Train Loss: 0.5004 | Val Loss: 0.6829 | Val C-Index: 0.7866
+[Fold 1] Epoch 18/20 | Train Loss: 0.4711 | Val Loss: 0.6741 | Val C-Index: 0.7975
+[Fold 1] Epoch 19/20 | Train Loss: 0.4500 | Val Loss: 0.6536 | Val C-Index: 0.8016
+[Fold 1] Epoch 20/20 | Train Loss: 0.4358 | Val Loss: 0.6907 | Val C-Index: 0.7903
+--> Fold 1 | C-Index (letzte Epoche): 0.7903

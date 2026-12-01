@@ -1,0 +1,24 @@
+==================== FOLD 0 ====================
+[Fold 0] Prototypen (8 Cluster) gefittet in 58s | Gen-Tokens: 2854
+[Fold 0] omic_branch = p2g | p2g_residual = add | g2p_residual = none
+[Fold 0] Epoch 01/20 | Train Loss: 1.4220 | Val Loss: 1.3786 | Val C-Index: 0.5618
+[Fold 0] Epoch 02/20 | Train Loss: 0.9969 | Val Loss: 1.1785 | Val C-Index: 0.5410
+[Fold 0] Epoch 03/20 | Train Loss: 0.8638 | Val Loss: 1.2053 | Val C-Index: 0.6317
+[Fold 0] Epoch 04/20 | Train Loss: 0.8250 | Val Loss: 1.1444 | Val C-Index: 0.6943
+[Fold 0] Epoch 05/20 | Train Loss: 0.7168 | Val Loss: 1.1459 | Val C-Index: 0.6965
+[Fold 0] Epoch 06/20 | Train Loss: 0.6719 | Val Loss: 1.1635 | Val C-Index: 0.7414
+[Fold 0] Epoch 07/20 | Train Loss: 0.6412 | Val Loss: 1.0924 | Val C-Index: 0.7568
+[Fold 0] Epoch 08/20 | Train Loss: 0.6057 | Val Loss: 1.1364 | Val C-Index: 0.7715
+[Fold 0] Epoch 09/20 | Train Loss: 0.5939 | Val Loss: 1.1211 | Val C-Index: 0.7903
+[Fold 0] Epoch 10/20 | Train Loss: 0.5943 | Val Loss: 1.1146 | Val C-Index: 0.7870
+[Fold 0] Epoch 11/20 | Train Loss: 0.5852 | Val Loss: 1.1309 | Val C-Index: 0.7833
+[Fold 0] Epoch 12/20 | Train Loss: 0.5558 | Val Loss: 1.1308 | Val C-Index: 0.7925
+[Fold 0] Epoch 13/20 | Train Loss: 0.5130 | Val Loss: 1.1968 | Val C-Index: 0.7741
+[Fold 0] Epoch 14/20 | Train Loss: 0.4845 | Val Loss: 1.3711 | Val C-Index: 0.7840
+[Fold 0] Epoch 15/20 | Train Loss: 0.4571 | Val Loss: 1.3394 | Val C-Index: 0.7848
+[Fold 0] Epoch 16/20 | Train Loss: 0.4466 | Val Loss: 1.4089 | Val C-Index: 0.7759
+[Fold 0] Epoch 17/20 | Train Loss: 0.4139 | Val Loss: 1.7029 | Val C-Index: 0.7671
+[Fold 0] Epoch 18/20 | Train Loss: 0.3896 | Val Loss: 1.5420 | Val C-Index: 0.7671
+[Fold 0] Epoch 19/20 | Train Loss: 0.4204 | Val Loss: 1.7941 | Val C-Index: 0.7686
+[Fold 0] Epoch 20/20 | Train Loss: 0.3815 | Val Loss: 1.5077 | Val C-Index: 0.7689
+--> Fold 0 | C-Index (letzte Epoche): 0.7689
