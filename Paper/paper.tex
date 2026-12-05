@@ -37,6 +37,7 @@
 \DeclareMathOperator{\softmax}{softmax}
 \DeclareMathOperator{\diag}{diag}
 \DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
 \newcommand{\pmstd}[1]{{\scriptsize$\pm$#1}}
 
 %%%%%%%%% TITLE
@@ -76,7 +77,7 @@ The fusion of both modalities is, however, difficult~\cite{chen2021mcat,jaume202
 
 Late fusion of unimodal embeddings, for instance by a Kronecker product, cannot capture fine-grained cross-modal interactions, and early fusion by concatenation destroys the structure of the WSI bag~\cite{hemker2024healnet,raza2025ps3}. Recent models therefore let the tokens of both modalities interact through attention. MCAT~\cite{chen2021mcat} aggregates the patch embeddings with genomic queries, MOTCat~\cite{xu2023motcat} replaces this co-attention by optimal transport, and SurvPath~\cite{jaume2024survpath} fuses pathway and patch tokens in a sparse Transformer, while HEALNet~\cite{hemker2024healnet} tolerates missing modalities and PS3~\cite{raza2025ps3} adds pathology reports as a third modality.
 
-This project addresses how gigapixel images are best fused with genomic profiles, which modality drives the prediction, and whether a model remains reliable when one modality is missing at inference time. We first formalize the pipeline from a WSI and a genomic profile to the concordance index (\cref{sec:formulation}) and contrast MCAT, MOTCat, and SurvPath (\cref{sec:fusion}). We then re-evaluate them together with HEALNet and unimodal baselines under an identical, site-grouped protocol on three TCGA cohorts and critically analyze the data (\cref{sec:data}).
+This project addresses how gigapixel images are best fused with genomic profiles, which modality drives the prediction, and whether a model remains reliable when one modality is missing at inference time. We first formalize the pipeline from a WSI and a genomic profile to the concordance index (\cref{sec:formulation}) and contrast MCAT, MOTCat, and SurvPath (\cref{sec:fusion}). We then describe the three TCGA cohorts (\cref{sec:data}) and the identical, site-grouped protocol under which we re-evaluate them together with HEALNet, unimodal baselines, and our current method (\cref{sec:experiments}), and we report and critically analyze the results (\cref{sec:results}).
 % TODO (eigenes Modell): Beitrag des eigenen Modells ergaenzen, z.B. "Finally, we propose ... (Sec. 5)."
 
 % =============================================================================
@@ -184,7 +185,7 @@ with the uniform weights $\bm{\mu}=\tfrac{1}{M}\mathbf{1}_M$ and $\bm{\nu}=\tfra
     \multicolumn{2}{@{}c|}{\textbf{Own Model}} & $0.808 \pm 0.063$ & $\mathbf{0.745} \pm 0.071$ & $0.796 \pm 0.151$ & \textbf{0.783}\\
     \bottomrule
   \end{tabularx}
-  \caption{Survival prediction results of the unimodal baselines, the multimodal baselines, and our own model (bidirectional MCAT with both omic branches and a gated residual) using the C-index. Performance is reported as mean\,$\pm$\,std over the five site-grouped test folds at the final epoch; the genomics-only baselines use the 4,917 pathway genes. Avg: mean over cohorts. The best-performing results per column are highlighted in bold.}
+  \caption{Survival prediction results of the unimodal baselines, the multimodal baselines, and our current method (bidirectional MCAT, \cref{sec:models}) using the C-index. Performance is reported as mean\,$\pm$\,std over the five site-grouped test folds at the final epoch; the genomics-only baselines use the 4,917 pathway genes. Avg: mean over cohorts. The best-performing results per column are highlighted in bold.}
   \label{tab:results}
 \end{table*}
 
@@ -198,20 +199,127 @@ SurvPath~\cite{jaume2024survpath} tokenizes the transcriptome into $N_P=331$ pat
 where $\hat X=[\hat X_P;\hat X_H]$ stacks the updated pathway and patch tokens and $\sigma_{\mathrm{row}}$ is the row-wise softmax. Pathways thus attend to pathways and patches and patches attend to pathways, which reduces the memory to $\mathcal{O}(N_P^2+2N_PM)$, before both token types are mean-pooled and concatenated. Unlike MCAT and MOTCat, SurvPath fuses bidirectionally, keeps all patch tokens, and uses pathway-resolved transcriptomics only, but like them it ignores patch--patch interactions and cannot predict when one modality is missing.
 
 % =============================================================================
-\section{Dataset and Baseline Evaluation}
+\section{Dataset}
 \label{sec:data}
 
-\subsection{Cohorts and protocol}
-\label{sec:cohorts}
+We use the TCGA cohorts of glioblastoma and lower-grade glioma (GBMLGG), clear-cell renal cell carcinoma (KIRC), and papillary renal cell carcinoma (KIRP) with one diagnostic slide, the overall survival (OS), and the censorship status per patient. All models with genomic input receive pan-cancer normalized RNA-seq from UCSC Xena as in SurvPath~\cite{jaume2024survpath}. MCAT, MOTCat, and our method use the 2,854 of these genes that fall into the six MCAT gene families, whereas SurvPath, HEALNet, and the genomics-only baselines use the 4,917 genes of 330 non-empty pathways. In total, the cohorts comprise 1,170 patients, namely 568 for GBMLGG, 343 for KIRC, and 259 for KIRP, of whom 67.1\%, 73.2\%, and 84.6\% are censored, respectively.
 
-We use the TCGA cohorts of glioblastoma and lower-grade glioma (GBMLGG), clear-cell renal cell carcinoma (KIRC), and papillary renal cell carcinoma (KIRP) with one diagnostic slide, the overall survival (OS), and the censorship status per patient. All models with genomic input receive pan-cancer normalized RNA-seq from UCSC Xena as in SurvPath~\cite{jaume2024survpath}. MCAT, MOTCat, and our own model use the 2,854 of these genes that fall into the six MCAT gene families, whereas SurvPath, HEALNet, and the genomics-only baselines use the 4,917 genes of 330 non-empty pathways. In total, the cohorts comprise 1,170 patients, namely 568 for GBMLGG, 343 for KIRC, and 259 for KIRP, of whom 67.1\%, 73.2\%, and 84.6\% are censored, respectively.
+% =============================================================================
+% Architektur des eigenen Modells: vorerst ausgeblendet (zum Einblenden \iffalse und \fi entfernen)
+\iffalse
+\section{Bidirectional Co-Attention}
+\label{sec:method}
 
-All models share one 5-fold cross-validation whose folds are grouped by tissue source site to mitigate batch artifacts, as in SurvPath~\cite{jaume2024survpath}, and stratified by event status and time interval, keeping the most balanced of 1,000 random assignments with at least five events per fold. Interval boundaries and z-scoring are fitted on the training folds only. All networks are trained for 20 epochs with AdamW (learning rate $1\times10^{-4}$, weight decay $10^{-5}$, effective batch size 32) on a single NVIDIA RTX 4500 Ada Generation GPU (24\,GB), and we report the final-epoch C-index, so the test fold is never used for model selection. The unimodal baselines are ABMIL~\cite{ilse2018attention} and TransMIL~\cite{shao2021transmil} on the WSIs and an SNN~\cite{chen2021mcat} and a two-layer MLP on the pathway genes. As a further fusion baseline, HEALNet~\cite{hemker2024healnet} lets a shared latent array iteratively cross-attend to the patch and gene features.
+The analysis in \cref{sec:mcat} showed that the interaction in MCAT is asymmetric, since only the six gene-family embeddings query the patches, and that the genomic branch never sees individual genes but only six compressed family embeddings. The histology therefore cannot decide which genes matter for the tissue at hand. We keep the genomic-guided co-attention of MCAT unchanged and add a second, histology-guided direction in which a few tissue compartments of the slide query one token per gene. \Cref{tab:mcat_vs_ours} contrasts both models.
 
-\subsection{Baseline results}
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\linewidth}{@{}l|c|Y@{}}
+    \toprule
+    & \textbf{MCAT} & \textbf{Ours}\\
+    \midrule
+    Gene $\to$ patch & $\hat H=\mathrm{CA}(G,E)$ & $\hat H=\mathrm{CA}(G,E)$\\
+    Patch $\to$ gene & -- & $\tilde Q=\mathrm{LN}\big(Q+\tanh(\lambda)\,\mathrm{CA}(Q,\Gamma)\big)$\\
+    Queries & $G$ ($6$) & $G$ ($6$), $Q$ ($L'\le 8$)\\
+    Keys/values & $E$ ($M$) & $E$ ($M$), $\Gamma$ ($D=2{,}854$)\\
+    Genomic branch & $\mathcal{T}_o(G)$ & $\mathcal{T}_o(O)$, $O=[G;\tilde Q]$\\
+    \bottomrule
+  \end{tabularx}
+  \caption{MCAT \vs our bidirectional model. The number of tokens is given in parentheses, all symbols are defined in \cref{sec:method}.}
+  \label{tab:mcat_vs_ours}
+\end{table}
+
+\subsection{Notation}
+\label{sec:notation}
+
+To compare both directions, let
+\begin{equation}
+  \mathrm{CA}(Q,Z)=\softmax\!\Big(\frac{(QW_q)(ZW_k)^\top}{\sqrt{d_z}}\Big)ZW_v \label{eq:ca}
+\end{equation}
+denote the single-head co-attention of \cref{eq:gca}, in which the rows of $Q$ act as queries and the rows of $Z$ as keys and values, and each co-attention has its own projections $W_q,W_k,W_v\in\R^{d_z\times d_z}$. As in MCAT, a fully connected layer with ReLU maps every patch embedding $\mathbf{h}_m$ to $\mathbf{e}_m\in\R^{d_z}$ with $d_z=256$, which yields the bag $E=[\mathbf{e}_1,\dots,\mathbf{e}_M]^\top$, and the six SNNs of \cref{eq:genomic_tokens} yield the family embeddings $G\in\R^{6\times d_z}$. The genomic-guided direction $\hat H=\mathrm{CA}(G,E)\in\R^{6\times d_z}$ is identical in MCAT and in our model.
+
+\subsection{Tissue compartments as queries}
+\label{sec:clusters}
+
+One query per patch would require attention between up to 11,102 patches and all genes, so we summarize each slide by a few tissue compartments. For every fold, $k$-means with cosine similarity clusters the CONCH embeddings of at most 512 random patches per training slide into $L=8$ prototypes $\mathbf{p}_1,\dots,\mathbf{p}_L$ of unit length, which then remain fixed. Each patch is assigned to its most similar prototype, $\pi(m)=\argmax_{l}\,\mathbf{p}_l^\top\mathbf{h}_m/\|\mathbf{h}_m\|_2$, which partitions the bag into the compartments $\mathcal{M}_l=\{m:\pi(m)=l\}$, of which the $L'\le L$ non-empty ones are kept. Gated attention pools every compartment into one query,
+\begin{equation}
+  \mathbf{q}_l=\sum_{m\in\mathcal{M}_l}a_{lm}\,\mathbf{e}_m+\mathbf{k}_l+\mathbf{w}_n\log\frac{|\mathcal{M}_l|}{M}+\mathbf{b}_n, \label{eq:cluster_query}
+\end{equation}
+where $a_{lm}=\softmax_{m\in\mathcal{M}_l}(s_m)$ normalizes the gated score $s_m$ of \cref{eq:abmil}, computed from $\mathbf{e}_m$ with separate weights, over the patches of compartment $l$ only, $\mathbf{k}_l\in\R^{d_z}$ is a learned embedding of the compartment identity, and $\mathbf{w}_n,\mathbf{b}_n\in\R^{d_z}$ embed the fraction of patches in the compartment, whose size would otherwise be lost by the normalized pooling. The queries form $Q=[\mathbf{q}_1,\dots,\mathbf{q}_{L'}]^\top\in\R^{L'\times d_z}$. Only the pooling is learned, and as the prototypes stem from the training slides alone, no information from the test fold enters the model.
+
+\subsection{One token per gene}
+\label{sec:gene_tokens}
+
+The second direction attends to individual genes instead of six family embeddings. Genes that belong to several families are tokenized only once, which turns the 3,152 family memberships into $D=2{,}854$ tokens. The token of gene $j$ with z-scored expression $x_j$ is
+\begin{equation}
+  \bm{\gamma}_j=\mathrm{LN}\Big(W_\gamma\big(x_j\mathbf{v}_j+\mathbf{o}_j+\textstyle\sum_{n:\,j\in\mathcal{B}_n}\mathbf{c}_n\big)\Big)\in\R^{d_z}, \label{eq:gene_token}
+\end{equation}
+where the value embedding $\mathbf{v}_j\in\R^{d_\gamma}$ is scaled by the expression, $\mathbf{o}_j\in\R^{d_\gamma}$ encodes the identity of the gene, $\mathbf{c}_n\in\R^{d_\gamma}$ encodes membership in the gene family $\mathcal{B}_n$, $d_\gamma=64$, $W_\gamma\in\R^{d_z\times d_\gamma}$ is a fully connected layer, and LN denotes layer normalization. The tokens form $\Gamma=[\bm{\gamma}_1,\dots,\bm{\gamma}_D]^\top\in\R^{D\times d_z}$, and during training 10\% of them are randomly masked as keys to regularize the attention.
+
+\subsection{Histology-guided co-attention with gated residual}
+\label{sec:p2g}
+
+The new direction mirrors \cref{eq:gca} with exchanged roles,
+\begin{equation}
+  \hat\Gamma=\mathrm{CA}(Q,\Gamma)\in\R^{L'\times d_z}, \label{eq:p2g}
+\end{equation}
+so that every row of its attention matrix $A^{\Gamma}\in\R^{L'\times D}$ is a distribution over all genes and states which genes a tissue compartment considers relevant, at a cost of $\mathcal{O}(L'Dd_z)$. In contrast to SurvPath (\cref{eq:survpath}), not all $M$ patches but only $L'\le 8$ compartment tokens query the genes. As \cref{eq:ca} has no residual connection, the row $\hat{\bm{\gamma}}_l$ of $\hat\Gamma$ is merely a weighted mean of gene tokens, and the histological query $\mathbf{q}_l$ only steers the weights and is lost afterwards. We therefore add a gated residual,
+\begin{equation}
+  \tilde{\mathbf{q}}_l=\mathrm{LN}\big(\mathbf{q}_l+\tanh(\lambda)\,\hat{\bm{\gamma}}_l\big), \label{eq:gated_residual}
+\end{equation}
+with a learnable scalar $\lambda$ initialized to zero. Each token thus starts as a purely histological descriptor of compartment $l$, the genes enter only to the extent that they reduce the loss, and $|\tanh(\lambda)|\in[0,1)$ shows after training how strongly they contribute. Since $\lambda$ would hardly move during the 140--300 optimizer steps of a training run at the base learning rate, it is trained with a learning rate of $10^{-2}$ and without weight decay.
+
+\subsection{Genomic branch and prediction}
+\label{sec:omic_branch}
+
+MCAT feeds its genomic Transformer with the six family embeddings $G$ only, whereas we feed it with both genomic views,
+\begin{equation}
+  O=\begin{bmatrix}G+\mathbf{1}_6\,\bm{\epsilon}_1^\top\\[2pt] \tilde Q+\mathbf{1}_{L'}\,\bm{\epsilon}_2^\top\end{bmatrix}\in\R^{(6+L')\times d_z}, \label{eq:omic_input}
+\end{equation}
+where $\tilde Q$ stacks the tokens $\tilde{\mathbf{q}}_l$, $\mathbf{1}_n$ is the all-ones vector of length $n$, and the learned type embeddings $\bm{\epsilon}_1,\bm{\epsilon}_2\in\R^{d_z}$ tell the Transformer, which has no positional encoding, whether a token describes a gene family or a tissue compartment. Keeping $G$ matters because the co-attention outputs carry no residual, so that without $G$ the genomic information would reach the classifier only through $L'$ attention-weighted means of gene tokens. The rest of the architecture equals MCAT,
+\begin{equation}
+  \mathbf{z}=W_c\,\mathrm{MLP}\big(\big[\rho_p(\mathcal{T}_p(\hat H))\,;\,\rho_o(\mathcal{T}_o(O))\big]\big), \label{eq:ours_head}
+\end{equation}
+where $\mathcal{T}_p$ and $\mathcal{T}_o$ are the two-layer Transformers of the pathology and the genomic branch, $\rho_p$ and $\rho_o$ denote attention pooling (\cref{eq:abmil}) followed by a fully connected layer with ReLU, $[\,\cdot\,;\cdot\,]$ is the concatenation, MLP consists of two fully connected layers with ReLU, and $W_c\in\R^{K\times d_z}$ yields the $K=4$ hazard logits of \cref{eq:hazard}. Setting $O=G$ recovers MCAT exactly. As both co-attentions have few queries, the Transformers operate on 6 and at most 14 tokens, and no attention over all $M$ patches is required.
+
+% Ergebnis zu den Gates (gehoert zur Architektur, wird mit ihr eingeblendet)
+The learned gates show that the histology-guided gene tokens are used. Across the five folds, $|\tanh(\lambda)|$ reaches 0.80--0.86 on GBMLGG, 0.38--0.68 on KIRC, and 0.34--0.45 on KIRP, so the genes contribute substantially to the compartment tokens in every fold instead of being switched off by the gate. Only the magnitude is meaningful here, because the learned value projection of the co-attention can absorb the sign.
+\fi
+
+% =============================================================================
+\section{Experimental Setup}
+\label{sec:experiments}
+
+\subsection{Evaluation protocol}
+\label{sec:protocol}
+
+All models share one 5-fold cross-validation per cohort whose folds are grouped by tissue source site to mitigate batch artifacts, as in SurvPath~\cite{jaume2024survpath}, and stratified by event status and time interval, keeping the most balanced of 1,000 random assignments with at least five events per fold. Every fold serves once as test fold while the remaining four folds form the training set, and the interval boundaries (\cref{sec:survival}) and the per-gene z-scoring are fitted on the training set only. After training, the risk scores $r_i$ of all test patients are computed and the C-index (\cref{eq:cindex}) is evaluated per fold. We report the mean and standard deviation over the five test folds per cohort together with the mean over the three cohorts, and we inspect the fold-wise values to separate differences between the models from the variation across folds.
+
+\subsection{Training}
+\label{sec:training}
+
+All networks, including our method, are trained with the same setting. Each model is trained for 20 epochs per fold with the loss of \cref{eq:nll} ($\alpha=0.15$) and AdamW with a constant learning rate of $10^{-4}$, i.e., without a cosine or any other learning-rate schedule, and a weight decay of $10^{-5}$. Each step processes one patient with all patches of its slide, and gradients are accumulated over 32 patients, which yields an effective batch size of 32. Only a single learnable gating scalar of our method is updated with a learning rate of $10^{-2}$, as it would otherwise hardly move within 20 epochs. We use a fixed random seed and no early stopping and evaluate every model after the final epoch, so the test fold is never used for model selection. All experiments run on a single NVIDIA RTX 4500 Ada Generation GPU (24\,GB).
+
+\subsection{Models}
+\label{sec:models}
+
+The unimodal baselines are ABMIL~\cite{ilse2018attention} and TransMIL~\cite{shao2021transmil} on the WSIs and an SNN~\cite{chen2021mcat} and a two-layer MLP on the genes. The multimodal baselines are MCAT, MOTCat, and SurvPath (\cref{sec:fusion}) as well as HEALNet~\cite{hemker2024healnet}, which lets a shared latent array iteratively cross-attend to the patch and gene features. All WSI-based models receive the same CONCH~v1.5 patch features (\cref{sec:wsi}). Our current method is a bidirectional extension of MCAT that keeps its genomic-guided co-attention and adds a second co-attention in which the histology attends to the genes. It receives exactly the same patch features and the same 2,854 genes as MCAT (\cref{sec:data}) and therefore differs from MCAT only in its architecture, which makes MCAT its direct reference.
+
+% =============================================================================
+\section{Results}
 \label{sec:results}
 
-The WSI-only models in \cref{tab:results} reach an average C-index of 0.716--0.732 and remain clearly below the genomics-only models (0.773 each). The fusion baselines reach 0.762--0.780 on average, so that MCAT and MOTCat exceed the genomics-only models by at most 0.007, whereas SurvPath and HEALNet fall below them. Only on KIRC do MCAT and MOTCat clearly beat the best unimodal model, by up to 0.032 for MCAT, while on GBMLGG HEALNet and the MLP are on par (0.830 \vs 0.829) and on KIRP the SNN performs best. The prediction is thus driven predominantly by the genomic modality, in line with the modality dominance discussed in HEALNet~\cite{hemker2024healnet} and PS3~\cite{raza2025ps3}. Our own model reaches the highest average C-index (0.783) and the best result on KIRC (0.745), but its margin of 0.003 over MCAT is far below the fold-to-fold variation. Moreover, the gaps between the fusion baselines of at most 0.04 per cohort are smaller than the fold-wise standard deviations of up to 0.17, which depend more on the fold than on the model, as all nine networks score only 0.49--0.61 on KIRP fold~2, whereas all except TransMIL reach 0.86--0.98 on fold~0.
+\subsection{Survival prediction}
+\label{sec:main_results}
+
+\Cref{tab:results} summarizes the C-index of all models. The WSI-only models reach an average of 0.716--0.732 and remain clearly below the genomics-only models (0.773 each). The fusion baselines reach 0.762--0.780 on average, so that MCAT and MOTCat exceed the genomics-only models by at most 0.007, whereas SurvPath and HEALNet fall below them. Only on KIRC do MCAT and MOTCat clearly beat the best unimodal model, by up to 0.032 for MCAT, while on GBMLGG HEALNet and the MLP are on par (0.830 \vs 0.829) and on KIRP the SNN performs best. The prediction is thus driven predominantly by the genomic modality, in line with the modality dominance discussed in HEALNet~\cite{hemker2024healnet} and PS3~\cite{raza2025ps3}.
+
+Our current method reaches the highest average C-index (0.783), compared with 0.780 for MCAT as its direct reference. The gain stems from KIRC, where it attains the best result of all models (0.745 \vs 0.738 for MCAT), whereas it is on par with MCAT on GBMLGG (0.808 \vs 0.809) and KIRP (0.796 \vs 0.792). Its margin of 0.003 over MCAT, however, is an order of magnitude below its fold-wise standard deviations of 0.06--0.15, so our experiments cannot establish that it is better than MCAT.
+
+More generally, the gaps between the fusion models of at most 0.04 per cohort are smaller than the fold-wise standard deviations of up to 0.17, which depend more on the fold than on the model, as all nine networks score only 0.49--0.61 on KIRP fold~2, whereas all except TransMIL reach 0.86--0.98 on fold~0.
 
 \subsection{Critical assessment of the dataset}
 \label{sec:critique}
@@ -220,15 +328,11 @@ Several properties of the data explain these observations. KIRP has 84.6\% censo
 
 Overall survival counts deaths from any cause, and a median follow-up of 27--49 months is short for slowly progressing lower-grade glioma or papillary renal cell carcinoma, which is why SurvPath and PS3 predict disease-specific survival~\cite{jaume2024survpath,raza2025ps3}, available here only for KIRP.
 
-Outcomes are also confounded with the tissue source site, as the event rate of sites with at least ten patients ranges from 3\% to 52\% in KIRC and from 0\% to 100\% in GBMLGG. Site-grouped folds prevent WSI models from exploiting site-specific staining as a proxy for risk but are heterogeneous, as KIRC fold~0 contains only site B0 with 35 of 92 events and is the hardest fold for ABMIL, TransMIL, MCAT, MOTCat, and our own model.
+Outcomes are also confounded with the tissue source site, as the event rate of sites with at least ten patients ranges from 3\% to 52\% in KIRC and from 0\% to 100\% in GBMLGG. Site-grouped folds prevent WSI models from exploiting site-specific staining as a proxy for risk but are heterogeneous, as KIRC fold~0 contains only site B0 with 35 of 92 events and is the hardest fold for ABMIL, TransMIL, MCAT, MOTCat, and our method.
 
 In GBMLGG, the 90 glioblastoma patients form 16\% of the cohort but account for 40\% of the events, with an event rate of 83\% compared with 14--36\% for the lower-grade subtypes. Much of the achievable concordance thus likely reflects the coarse separation of glioblastoma from lower-grade glioma, not differences within subtypes.
 
 Finally, MCAT and MOTCat see only the 2,854 genes of the six gene families, whereas SurvPath, HEALNet, and the genomics-only baselines see the 4,917 pathway genes, which partly confounds the comparison of architectures with that of input representations. On the 2,854 MCAT genes, however, the SNN and MLP reach an average C-index of 0.773 and 0.779, so the gene selection alone hardly changes the picture. Bag sizes vary between 10 and 11,102 patches, one slide per patient is used, and our CONCH features differ from those of the original works~\cite{chen2021mcat,xu2023motcat,jaume2024survpath}, so absolute values are not comparable with published results.
-
-% =============================================================================
-% 5. Proposed method  (folgt -- eigener Modellvorschlag)
-% =============================================================================
 
 {
     \small
