@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.27)  1 DEC 2026 09:17
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.27)  7 DEC 2026 18:50
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -492,21 +492,21 @@ Package hyperref Info: Link coloring ON on input line 52.
 \@outlinefile=\write3
 \openout3 = `paper.out'.
 
-<figures/mcat_architecture.png, id=76, 3089.5425pt x 943.525pt>
+<figures/mcat_architecture.png, id=112, 3089.5425pt x 943.525pt>
 File: figures/mcat_architecture.png Graphic file (type png)
 <use figures/mcat_architecture.png>
-Package pdftex.def Info: figures/mcat_architecture.png  used on input line 65.
+Package pdftex.def Info: figures/mcat_architecture.png  used on input line 64.
 (pdftex.def)             Requested size: 347.79785pt x 106.20676pt.
  (/Users/eliasmurr/Library/TinyTeX/texmf-dist/tex/latex/microtype/mt-cmr.cfg
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msa on input line 66.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 65.
  (/Users/eliasmurr/Library/TinyTeX/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 ) (/Users/eliasmurr/Library/TinyTeX/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 66.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 65.
  (/Users/eliasmurr/Library/TinyTeX/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) (/Users/eliasmurr/Library/TinyTeX/texmf-dist/tex/latex/microtype/mt-msb.cfg
@@ -515,38 +515,45 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 
 
 ] [2 <./figures/mcat_architecture.png (PNG copy)>]
-<figures/motcat_coattention_vs_ot.png, id=151, 1244.65pt x 1103.12125pt>
+<figures/motcat_coattention_vs_ot.png, id=189, 1244.65pt x 1103.12125pt>
 File: figures/motcat_coattention_vs_ot.png Graphic file (type png)
 <use figures/motcat_coattention_vs_ot.png>
-Package pdftex.def Info: figures/motcat_coattention_vs_ot.png  used on input line 145.
+Package pdftex.def Info: figures/motcat_coattention_vs_ot.png  used on input line 143.
 (pdftex.def)             Requested size: 142.283pt x 126.09041pt.
- [3 <./figures/motcat_coattention_vs_ot.png (PNG copy)>] [4] (./paper.bbl (./paper.brf)
+<figures/mcat_bidirectional_families_g2p_simple.pdf, id=198, 1099.10625pt x 526.96875pt>
+File: figures/mcat_bidirectional_families_g2p_simple.pdf Graphic file (type pdf)
+<use figures/mcat_bidirectional_families_g2p_simple.pdf>
+Package pdftex.def Info: figures/mcat_bidirectional_families_g2p_simple.pdf  used on input line 174.
+(pdftex.def)             Requested size: 472.01192pt x 226.30266pt.
+ [3 <./figures/motcat_coattention_vs_ot.png (PNG copy)>] [4 <./figures/mcat_bidirectional_families_g2p_simple.pdf>] [5] [6] (./paper.bbl (./paper.brf)
 \tf@brf=\write4
 \openout4 = `paper.brf'.
 
-) [5] (./paper.aux)
+ [7]) [8
+
+] (./paper.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-09-09>
  ***********
 Package rerunfilecheck Info: File `paper.out' has not changed.
-(rerunfilecheck)             Checksum: 5CACFE7B1E1DA287655820A9D11A098C;3112.
+(rerunfilecheck)             Checksum: 24B4C99F4D339F92611EF4E1CE2F9919;4947.
 Package rerunfilecheck Info: File `paper.brf' has not changed.
-(rerunfilecheck)             Checksum: 1619E62F545E6253F90B0C0C2D461F76;2702.
+(rerunfilecheck)             Checksum: C49DE15EB37829DA56F8F68F0DD3F4B8;2702.
  ) 
 Here is how much of TeX's memory you used:
- 17375 strings out of 468955
- 289544 string characters out of 5452606
+ 17533 strings out of 468955
+ 291882 string characters out of 5452606
  812963 words of memory out of 5000000
- 45972 multiletter control sequences out of 15000+600000
- 669321 words of font info for 275 fonts, out of 8000000 for 9000
+ 46060 multiletter control sequences out of 15000+600000
+ 678197 words of font info for 312 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 89i,12n,98p,1191b,540s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx7.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx9.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmmib7.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on paper.pdf (5 pages, 1738106 bytes).
+ 89i,12n,98p,1413b,640s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx7.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx9.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmmib7.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmmib9.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></Users/eliasmurr/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on paper.pdf (8 pages, 1912312 bytes).
 PDF statistics:
- 368 PDF objects out of 1000 (max. 8388607)
- 291 compressed objects within 3 object streams
- 44 named destinations out of 1000 (max. 500000)
- 44187 words of extra memory for PDF output out of 51595 (max. 10000000)
+ 489 PDF objects out of 1000 (max. 8388607)
+ 397 compressed objects within 4 object streams
+ 65 named destinations out of 1000 (max. 500000)
+ 57576 words of extra memory for PDF output out of 61914 (max. 10000000)
 

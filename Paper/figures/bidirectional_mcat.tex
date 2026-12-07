@@ -1,0 +1,201 @@
+% Architecture figure of the own model (v5) in the visual style of the MCAT figure (Chen et al., ICCV 2021, Fig. 1).
+% Build:  latexmk -pdf bidirectional_mcat.tex      Images: make_bidirectional_assets.py
+% Symbols as in ../paper.tex. Yellow = added to MCAT.
+\documentclass[border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,bm,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric,backgrounds}
+\graphicspath{{bidirectional_assets/}}
+
+% colours sampled from the MCAT figure
+\definecolor{hist}{HTML}{61B3E8}  \definecolor{histL}{HTML}{ADD5F3}
+\definecolor{gen}{HTML}{FD7D7D}   \definecolor{genL}{HTML}{FFB9BB}
+\definecolor{mul}{HTML}{C3BFDC}   \definecolor{smx}{HTML}{D0E6D1}
+\definecolor{edgeg}{HTML}{7F7F7F} \definecolor{paneg}{HTML}{ABABAB}
+\definecolor{newF}{HTML}{FFF4CF}  \definecolor{newS}{HTML}{D9A520}
+\definecolor{mathg}{HTML}{333333}
+\definecolor{h0}{HTML}{FDEBE2}\definecolor{h1}{HTML}{F2B5B8}\definecolor{h2}{HTML}{E573A0}\definecolor{h3}{HTML}{B9318A}\definecolor{h4}{HTML}{6E1A72}
+\definecolor{c0}{HTML}{E58BB0}\definecolor{c1}{HTML}{4BB3A6}\definecolor{c2}{HTML}{8CC152}\definecolor{c3}{HTML}{F4A259}\definecolor{c4}{HTML}{5D8AA8}
+
+\tikzset{
+  line/.style={line width=.75pt,black}, ar/.style={line,-{Triangle[length=4.2pt,width=3.8pt]}},
+  res/.style={line width=.75pt,newS!85!black}, resar/.style={res,-{Triangle[length=4.2pt,width=3.8pt]}},
+  head/.style={font=\bfseries\fontsize{10.2}{11}\selectfont,anchor=base},
+  lab/.style={font=\fontsize{8.2}{9.2}\selectfont,align=center},
+  qkv/.style={font=\bfseries\fontsize{7.8}{8}\selectfont},
+  mth/.style={font=\fontsize{15}{16}\selectfont,text=mathg},
+  box/.style={draw=edgeg,line width=1.1pt,rounded corners=4.5pt},
+  bar/.style={draw=black,line width=.75pt,rounded corners=1.6pt},
+  gate/.style={draw=newS,fill=newF,line width=.9pt,rounded corners=2pt,inner sep=0pt,minimum height=.42cm,font=\fontsize{8}{8}\selectfont},
+  op/.style={draw=black,fill=white,circle,line width=.75pt,inner sep=0pt,minimum size=.36cm},
+}
+% striped token block: \tok{name}{x centre}{y centre}{width}{height}{rows}{fill style}
+\newcommand{\tok}[7]{%
+  \foreach \i in {1,...,#6}{\path[#7] ({#2-#4/2},{#3+#5/2-\i*#5/#6}) rectangle ++(#4,#5/#6);
+    \draw[line width=.75pt] ({#2-#4/2},{#3+#5/2-\i*#5/#6}) rectangle ++(#4,#5/#6);}
+  \draw[line width=1pt] ({#2-#4/2},{#3-#5/2}) rectangle ++(#4,#5);
+  \node[inner sep=0pt,minimum width=#4cm,minimum height=#5cm] (#1) at (#2,#3) {};}
+% stacked embeddings: \stk{name}{x centre of front}{y centre}{fill}
+\newcommand{\stk}[4]{%
+  \foreach \i in {2,1,0}{\draw[line width=1pt,fill=#4] ({#2-.16-\i*.11},{#3-.5+\i*.09}) rectangle ++(.32,1);}
+  \node[inner sep=0pt,minimum width=.32cm,minimum height=1cm] (#1) at (#2,#3) {};}
+% heat map: \heat{name}{x left}{y centre}{cols}{cell}{rows as {a,b,..},{..}}{number of rows}
+\newcommand{\heat}[7]{%
+  \foreach \r [count=\j from 0] in {#6}{\foreach \v [count=\i from 0] in \r {%
+    \draw[line width=.4pt,fill=h\v] ({#2+\i*#5},{#3+#7*#5/2-(\j+1)*#5}) rectangle ++(#5,#5);}}
+  \draw[line width=.75pt] (#2,{#3-#7*#5/2}) rectangle ++({#4*#5},{#7*#5});
+  \node[inner sep=0pt,minimum width={#4*#5*1cm},minimum height={#7*#5*1cm}] (#1) at ({#2+#4*#5/2},#3) {};}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (-.02,-.66) rectangle (21,8.06);
+\def\yV{6.55}\def\yK{5.5}\def\yQ{4.3}     % direction 1
+\def\yq{2.85}\def\yk{1.78}\def\yv{.72}    % direction 2
+\def\yH{6.02}\def\yC{3.55}\def\yG{1.25}   % rows of the bag panel
+
+% ------------------------------------------------------------------ panels
+\begin{scope}[on background layer]
+  \draw[paneg,line width=1.1pt,rounded corners=6pt,fill=white] (3.1,-.62) rectangle (7.55,7.45);
+  \draw[paneg,line width=1.5pt,dash pattern=on 4pt off 2.5pt,fill=black!5] (7.85,-.62) rectangle (14.05,7.45);
+  \draw[paneg,line width=1.1pt,rounded corners=6pt,fill=white] (14.35,-.62) rectangle (20.95,7.45);
+  \fill[newF,rounded corners=4pt] (3.22,2.46) rectangle (7.43,4.72);
+  \fill[newF,rounded corners=4pt] (8.02,-.2) rectangle (13.92,3.48);
+\end{scope}
+\foreach \x/\t in {1.35/Input Data,5.32/Bag-Level Representation,10.95/Bidirectional Co-Attention,16.75/Set-based MIL Transformers,20.3/Risk}
+  \node[head] at (\x,7.72) {\underline{\smash{\t}}\rule[-2.2pt]{0pt}{1pt}};
+
+% ------------------------------------------------------------------ inputs
+\foreach \i in {2,1,0} \draw[black!75,line width=.5pt,fill={rgb,255:red,240;green,239;blue,238}] ({.22-\i*.1},{4.75+\i*.1}) rectangle ++(2.42,2.3);
+\node[inner sep=0pt] at (1.43,5.72) {\includegraphics[width=2.3cm]{slide.jpg}};
+\node[lab] at (1.43,6.82) {Whole Slide Image};
+\draw[hist,line width=1.6pt,-{Triangle[length=6pt,width=6pt]}] (2.72,\yH) -- (3.28,\yH);
+\begin{scope}
+  \foreach \c [count=\i from 0] in {20,75,40,90,10,55,100,30,65,15,85,45,25,95,60,35,10,70,50,90,20,40,80,30,60,100}
+    \fill[gen!\c!white] ({.14+\i*.096},.9) rectangle ++(.098,.7);
+  \draw[line width=.75pt] (.14,.9) rectangle (2.636,1.6);
+  \node[lab] at (1.39,1.83) {Bulk RNA-seq};
+  \node[lab] at (1.39,.66) {2,854 genes};
+\end{scope}
+\draw[gen,line width=1.6pt,-{Triangle[length=6pt,width=6pt]}] (2.72,\yG) -- (3.28,\yG);
+
+% ------------------------------------------------------------------ bag panel, row 1: patches
+\foreach \i/\f in {2/patch3,1/patch2,0/patch1}
+  \node[inner sep=0pt,draw,line width=.8pt] at ({4.05-\i*.12},{\yH-.1+\i*.12}) {\includegraphics[width=1.05cm]{\f.jpg}};
+\node[lab] at (4.0,7.07) {$M$ Image\\[-1pt]Patches};
+\draw[edgeg,line width=1.1pt,fill=histL,line join=round] (4.92,\yH+.66)--(5.62,\yH+.46)--(5.62,\yH-.46)--(4.92,\yH-.66)--cycle; \coordinate (pH) at (5.27,\yH);
+\node[mth] at (pH) {$\phi_H$};
+\stk{H}{6.68}{\yH-.06}{hist}
+\node[lab] at (6.52,7.07) {Patch\\[-1pt]Embeddings $H$};
+
+% row 2: clusters (new)
+\node[inner sep=0pt] (map) at (4.2,3.52) {\includegraphics[width=1.62cm]{clusters.png}};
+\node[lab] at (4.25,2.68) {\textit{k}-means Clusters};
+\draw[box,fill=histL] (5.42,2.98) rectangle (6.0,4.06); \node[mth] at (5.72,3.52) {$\rho_C$};
+\foreach \i/\c in {2/c3,1/c1,0/c0}{\draw[line width=1pt,fill=hist] ({6.52-\i*.11},{3.02+\i*.09}) rectangle ++(.32,1);
+  \fill[\c] ({6.538-\i*.11},{3.86+\i*.09}) rectangle ++(.284,.142);}
+\coordinate (Qr) at (6.84,3.52);
+\node[lab] at (6.42,2.68) {Queries $Q$};
+\draw[ar] (5.2,\yH-.58) -- (5.2,4.45) -| (4.2,4.12);
+\draw[ar] (5.01,3.52) -- (5.42,3.52);
+\draw[ar] (6.6,5.46) -- (6.6,4.86) -| (5.71,4.06);
+\draw[ar] (6.0,3.52) -- (6.3,3.52);
+
+% row 3: genes
+\foreach \j/\p in {0/.2,1/.42,2/.3,3/.55,4/.12,5/.45}{
+  \begin{scope}[shift={({3.42},{\yG+.5-\j*.215})}]
+    \draw[line width=.5pt,fill=white] (0,0)--(.1,.085)--(1.18,.085)--(1.08,0)--cycle;
+    \fill[gen] (\p,0)--++(.1,.085)--++(.2,0)--++(-.1,-.085)--cycle;
+    \draw[line width=.5pt,fill=white] (0,0) rectangle (1.08,-.11);
+    \draw[line width=.5pt,fill=gen] (\p,0) rectangle ++(.2,-.11);
+    \draw[line width=.5pt,fill=white] (1.08,0)--(1.18,.085)--(1.18,-.025)--(1.08,-.11)--cycle;
+  \end{scope}}
+\node[lab] at (4.2,2.12) {6 Gene Families};
+\draw[edgeg,line width=1.1pt,fill=genL,line join=round] (4.92,\yG+.66)--(5.62,\yG+.46)--(5.62,\yG-.46)--(4.92,\yG-.66)--cycle; \coordinate (pG) at (5.27,\yG);
+\node[mth] at (pG) {$\phi_G$};
+\stk{G}{6.68}{\yG-.06}{gen}
+\node[lab] at (6.4,2.12) {Tokens $G$};
+
+% ------------------------------------------------------------------ direction 1 (MCAT)
+\node[lab,font=\fontsize{8}{9}\selectfont] at (10.95,7.19) {(1) Genes query patches};
+\tok{V1}{9.1}{\yV}{.62}{.86}{5}{fill=hist} \node[qkv,anchor=north east] at (8.8,\yV-.1) {Value};
+\tok{K1}{9.1}{\yK}{.62}{.86}{5}{fill=hist} \node[qkv,anchor=north east] at (8.8,\yK-.1) {Key};
+\tok{Q1}{9.1}{\yQ}{.62}{.86}{6}{fill=gen}  \node[qkv,anchor=south east] at (8.8,\yQ+.08) {Query};
+\def\yA{4.98}
+\draw[bar,fill=mul] (9.83,\yA-.42) rectangle ++(.24,.84);
+\draw[bar,fill=smx] (10.11,\yA-.42) rectangle ++(.24,.84);
+\heat{A1}{10.42}{\yA}{6}{.15}{{3,2,1,0,4,1},{4,0,1,3,1,2},{0,3,1,3,0,1},{1,2,4,1,3,0},{1,4,3,0,2,3},{2,0,3,1,1,4}}{6}
+\draw[bar,fill=mul] (11.45,\yV-.42) rectangle ++(.24,.84);
+\node[op] (p1) at (13.2,\yV) {}; \draw[line] (p1.west)--(p1.east) (p1.north)--(p1.south);
+\draw[ar] (V1.east) -- (11.45,\yV);
+\draw[ar] (K1.east) -| (9.95,\yA+.42);
+\draw[ar] (Q1.east) -| (9.95,\yA-.42);
+\draw[ar] (A1.east) -| (11.57,\yV-.42);
+\draw[ar] (11.69,\yV) -- (p1);
+\node[gate,minimum width=.98cm] (g1) at (13.2,5.2) {$\tanh\lambda_1$};
+
+% ------------------------------------------------------------------ direction 2 (new)
+\node[lab,font=\fontsize{8}{9}\selectfont] at (10.95,0) {(2) Clusters query genes};
+\tok{Q2}{9.1}{\yq}{.62}{.86}{5}{fill=hist} \node[qkv,anchor=north east] at (8.8,\yq-.1) {Query};
+\tok{K2}{9.1}{\yk}{.62}{.86}{6}{fill=gen}  \node[qkv,anchor=north east] at (8.8,\yk-.1) {Key};
+\tok{V2}{9.1}{\yv}{.62}{.86}{6}{fill=gen}  \node[qkv,anchor=north east] at (8.8,\yv-.1) {Value};
+\def\yB{2.32}
+\draw[bar,fill=mul] (9.83,\yB-.42+.0) rectangle ++(.24,.84);
+\draw[bar,fill=smx] (10.11,\yB-.42) rectangle ++(.24,.84);
+\heat{A2}{10.42}{\yB}{6}{.15}{{1,4,2,0,1,3},{3,0,1,4,2,0},{0,2,4,1,0,1},{2,1,0,3,4,1},{4,1,3,0,1,2}}{5}
+\draw[bar,fill=mul] (11.45,\yv-.42) rectangle ++(.24,.84);
+\node[gate,minimum width=.98cm] (g2) at (12.4,\yv) {$\tanh\lambda_2$};
+\node[op] (p2) at (13.2,\yv) {}; \draw[line] (p2.west)--(p2.east) (p2.north)--(p2.south);
+\draw[ar] (V2.east) -- (11.45,\yv);
+\draw[ar] (K2.east) -| (9.95,\yB-.42);
+\draw[ar] (Q2.east) -| (9.95,\yB+.42);
+\draw[ar] (A2.east) -| (11.57,\yv+.42);
+\draw[line] (11.69,\yv) -- (g2);
+\draw[ar] (g2) -- (p2);
+\node[gate,minimum width=.42cm,font=\fontsize{7.4}{8}\selectfont] (ln) at (13.64,\yv) {LN};
+\draw[line] (p2) -- (ln);
+
+% ------------------------------------------------------------------ connections bag panel -> co-attention
+\draw[line] (H.east) -- (7.7,\yH-.06);
+\draw[ar] (7.7,\yH-.06) |- (V1.west);
+\draw[ar] (7.7,\yH-.06) |- (K1.west);
+\draw[line] (G.east) -- (7.7,\yG-.06);
+\draw[ar] (7.7,\yG-.06) |- (K2.west);
+\draw[ar] (7.7,\yG-.06) |- (V2.west);
+\draw[ar] (Qr) -- (7.95,3.52) |- (Q2.west);
+\draw[white,line width=3pt] (7.7,3.4) -- (7.7,3.64);
+\draw[ar] (7.7,\yk) |- (Q1.west);
+% gated residuals (new)
+\draw[res] (8.2,\yQ) |- (13.2,3.66); \draw[res] (13.2,3.66) -- (g1.south); \draw[resar] (g1.north) -- (p1.south);
+\fill[newS!85!black] (8.2,\yQ) circle (1.6pt);
+\draw[res] (8.2,\yq) |- (13.2,3.36); \draw[resar] (13.2,3.36) -- (p2.north);
+\fill[newS!85!black] (8.2,\yq) circle (1.6pt);
+
+% ------------------------------------------------------------------ branches
+\def\yT{5.45}\def\yO{1.32}
+\tok{Hh}{15.25}{\yT}{.95}{1.74}{6}{left color=hist,right color=gen,shading angle=45}
+\node[lab] at (15.45,6.83) {Genomic-Guided\\[-1pt]WSI Tokens $\hat H$};
+\draw[ar] (p1.east) -- (14.2,\yV) |- (Hh.west);
+\tok{Gh}{15.25}{2.15}{.95}{1.16}{4}{left color=gen,right color=hist,shading angle=45}
+\tok{Go}{15.25}{.7}{.95}{1.74}{6}{fill=gen}
+\node[lab] at (15.5,3.2) {Histology-Guided\\[-1pt]Tokens $\hat G+\bm{\epsilon}_2$};
+\node[lab] at (15.35,-.39) {$G+\bm{\epsilon}_1$};
+\draw[ar] (ln.east) -- (14.2,\yv) |- (Gh.west);
+\draw[ar] (7.7,\yv) |- (14.6,-.42) |- (Go.west);
+\draw[box,fill=histL] (16.1,\yT-.75) rectangle (17.55,\yT+.75); \node[mth] at (16.83,\yT) {$\mathcal{T}_H$};
+\draw[box,fill=genL]  (16.1,\yO-.75) rectangle (17.55,\yO+.75); \node[mth] at (16.83,\yO) {$\mathcal{T}_G$};
+\draw[box,fill=histL] (17.95,\yT-.75) rectangle (18.67,\yT+.75); \node[mth] at (18.32,\yT-.02) {$\rho_H$};
+\draw[box,fill=genL]  (17.95,\yO-.75) rectangle (18.67,\yO+.75); \node[mth] at (18.32,\yO-.02) {$\rho_G$};
+\draw[ar] (Hh.east) -- (16.1,\yT); \draw[ar] (17.55,\yT) -- (17.95,\yT);
+\draw[ar] (15.725,\yO) -- (16.1,\yO); \draw[ar] (17.55,\yO) -- (17.95,\yO);
+\draw[line width=1pt,bottom color=hist,top color=gen] (18.87,\yT-.53) rectangle ++(.34,1.06);
+\draw[line width=1pt,bottom color=gen,top color=hist!60!gen] (18.87,\yO-.53) rectangle ++(.34,1.06);
+\node[op,minimum size=.46cm,font=\fontsize{9}{9}\selectfont] (cat) at (19.55,3.385) {$\|$};
+\draw[ar] (19.21,\yT) -| (cat.north);
+\draw[ar] (19.21,\yO) -| (cat.south);
+\draw[box,fill=black!8] (19.97,2.885) rectangle (20.3,3.885); \node[lab,rotate=90] at (20.135,3.385) {MLP};
+\draw[ar] (cat.east) -- (19.97,3.385);
+\foreach \k/\y in {1/4.25,2/3.67,3/3.09,4/2.51} \node[mth,font=\fontsize{13}{13}\selectfont] at (20.63,\y) {$h_{\k}$};
+\end{tikzpicture}
+\end{document}

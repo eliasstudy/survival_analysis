@@ -1,0 +1,25 @@
+==================== FOLD 3 ====================
+[Fold 3] Feature-Cache: 343 Slides, 4.0 GB auf der GPU in 8s
+[Fold 3] Prototypen (8 Cluster) gefittet in 33s | Familien-Tokens (Keys/Values): 6
+[Fold 3] omic_branch = both | p2g_residual = gated | g2p_residual = gated
+[Fold 3] Epoch 01/20 | Train Loss: 1.6047 | Val Loss: 1.4377 | Val C-Index: 0.5457 | Gate p2g: -0.065 | Gate g2p: +0.009 | 5.9s
+[Fold 3] Epoch 02/20 | Train Loss: 1.2196 | Val Loss: 1.1077 | Val C-Index: 0.5646 | Gate p2g: -0.138 | Gate g2p: -0.010 | 5.2s
+[Fold 3] Epoch 03/20 | Train Loss: 0.9315 | Val Loss: 0.9504 | Val C-Index: 0.5806 | Gate p2g: -0.186 | Gate g2p: +0.008 | 5.3s
+[Fold 3] Epoch 04/20 | Train Loss: 0.8207 | Val Loss: 0.9465 | Val C-Index: 0.6110 | Gate p2g: -0.209 | Gate g2p: +0.014 | 5.7s
+[Fold 3] Epoch 05/20 | Train Loss: 0.8289 | Val Loss: 0.9344 | Val C-Index: 0.6459 | Gate p2g: -0.231 | Gate g2p: +0.025 | 5.9s
+[Fold 3] Epoch 06/20 | Train Loss: 0.8205 | Val Loss: 0.9024 | Val C-Index: 0.6720 | Gate p2g: -0.244 | Gate g2p: +0.052 | 5.7s
+[Fold 3] Epoch 07/20 | Train Loss: 0.8195 | Val Loss: 0.9077 | Val C-Index: 0.6981 | Gate p2g: -0.256 | Gate g2p: +0.064 | 5.7s
+[Fold 3] Epoch 08/20 | Train Loss: 0.8100 | Val Loss: 0.9365 | Val C-Index: 0.7054 | Gate p2g: -0.269 | Gate g2p: +0.089 | 5.8s
+[Fold 3] Epoch 09/20 | Train Loss: 0.7926 | Val Loss: 0.8780 | Val C-Index: 0.7010 | Gate p2g: -0.283 | Gate g2p: +0.153 | 5.7s
+[Fold 3] Epoch 10/20 | Train Loss: 0.7660 | Val Loss: 0.9085 | Val C-Index: 0.6923 | Gate p2g: -0.306 | Gate g2p: +0.138 | 5.7s
+[Fold 3] Epoch 11/20 | Train Loss: 0.7376 | Val Loss: 0.8628 | Val C-Index: 0.6952 | Gate p2g: -0.322 | Gate g2p: +0.175 | 5.8s
+[Fold 3] Epoch 12/20 | Train Loss: 0.7312 | Val Loss: 0.8902 | Val C-Index: 0.6880 | Gate p2g: -0.341 | Gate g2p: +0.194 | 5.9s
+[Fold 3] Epoch 13/20 | Train Loss: 0.6910 | Val Loss: 0.9183 | Val C-Index: 0.6720 | Gate p2g: -0.372 | Gate g2p: +0.215 | 5.8s
+[Fold 3] Epoch 14/20 | Train Loss: 0.6810 | Val Loss: 0.9460 | Val C-Index: 0.6676 | Gate p2g: -0.412 | Gate g2p: +0.224 | 4.9s
+[Fold 3] Epoch 15/20 | Train Loss: 0.6594 | Val Loss: 0.9751 | Val C-Index: 0.6705 | Gate p2g: -0.477 | Gate g2p: +0.252 | 5.0s
+[Fold 3] Epoch 16/20 | Train Loss: 0.6391 | Val Loss: 1.0078 | Val C-Index: 0.6705 | Gate p2g: -0.547 | Gate g2p: +0.276 | 4.9s
+[Fold 3] Epoch 17/20 | Train Loss: 0.6221 | Val Loss: 1.0297 | Val C-Index: 0.6763 | Gate p2g: -0.598 | Gate g2p: +0.302 | 4.8s
+[Fold 3] Epoch 18/20 | Train Loss: 0.6056 | Val Loss: 1.0395 | Val C-Index: 0.6821 | Gate p2g: -0.636 | Gate g2p: +0.327 | 4.9s
+[Fold 3] Epoch 19/20 | Train Loss: 0.5872 | Val Loss: 0.9846 | Val C-Index: 0.6836 | Gate p2g: -0.662 | Gate g2p: +0.350 | 4.8s
+[Fold 3] Epoch 20/20 | Train Loss: 0.5875 | Val Loss: 1.0500 | Val C-Index: 0.6938 | Gate p2g: -0.669 | Gate g2p: +0.373 | 4.9s
+--> Fold 3 | C-Index (letzte Epoche): 0.6938

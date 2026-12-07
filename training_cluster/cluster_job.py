@@ -109,8 +109,10 @@ def prepare(cohort: str, stamp: str, epochs: int = None, overrides: list = ()):
             sys.exit(f"FEHLER: config[{key!r}] = {ns['config'][key]!r}, erwartet {value}")
     if overrides:
         print("Config-Overrides: " + ", ".join(f"{k}={ns['config'][k]!r}" for k, _ in overrides), flush=True)
-    print(f"Notebook {NOTEBOOK.name} sha256 {sha256(NOTEBOOK)} | Modell {ns['OWN_MODEL_NB'].name} "
-          f"sha256 {sha256(ns['OWN_MODEL_NB'])} | Run-Ordner {ns['logger'].run_dir}", flush=True)
+    # Modellcode: eigenes Architektur-Notebook, bei MCAT.ipynb die Datei, aus der MCAT_Surv importiert wurde
+    model_src = Path(ns["OWN_MODEL_NB"] if "OWN_MODEL_NB" in ns else sys.modules[ns["MCAT_Surv"].__module__].__file__)
+    print(f"Notebook {NOTEBOOK.name} sha256 {sha256(NOTEBOOK)} | Modell {model_src.name} "
+          f"sha256 {sha256(model_src)} | Run-Ordner {ns['logger'].run_dir}", flush=True)
     return ns, cells[idx[0]]
 
 
